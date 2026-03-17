@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Quêtes">
+  <title>◈ Quêtes — Victor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { background: #0d0d0d; color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; padding-bottom: 80px; }
+
+    .top { padding: 20px 16px 0; }
+    .greeting { font-size: 24px; font-weight: 600; color: #fff; }
+    .date-sub { font-size: 13px; color: #666; margin-top: 3px; }
+
+    .player-row { display: flex; align-items: center; gap: 10px; margin: 16px 16px 0; background: #1a1a1a; border-radius: 14px; padding: 12px 16px; }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; background: #534AB7; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; flex-shrink: 0; font-weight: 600; }
+    .player-info { flex: 1; }
+    .player-level { font-size: 12px; font-weight: 600; color: #AFA9EC; }
+    .xp-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .xp-track { flex: 1; height: 6px; background: #2a2a2a; border-radius: 3px; overflow: hidden; }
+    .xp-prog { height: 100%; background: linear-gradient(90deg, #534AB7, #AFA9EC); border-radius: 3px; transition: width 0.6s cubic-bezier(.34,1.56,.64,1); }
+    .xp-text { font-size: 11px; color: #666; white-space: nowrap; }
+    .streak-badge { display: flex; align-items: center; gap: 4px; background: #1f1800; border: 1px solid #3d2e00; border-radius: 10px; padding: 4px 10px; flex-shrink: 0; }
+    .streak-sym { font-size: 13px; color: #ffcc00; }
+    .streak-num { font-size: 14px; font-weight: 700; color: #ffcc00; }
+    .streak-lbl { font-size: 10px; color: #996600; }
+
+    .tabs { display: flex; gap: 8px; padding: 16px 16px 0; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { font-size: 13px; font-weight: 500; padding: 8px 18px; border-radius: 20px; border: 1px solid #2a2a2a; background: transparent; color: #666; cursor: pointer; white-space: nowrap; transition: all 0.15s; }
+    .tab.active { background: #534AB7; color: #fff; border-color: #534AB7; }
+    .tab-count { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,0.15); font-size: 10px; margin-left: 4px; }
+    .tab:not(.active) .tab-count { background: #2a2a2a; color: #444; }
+
+    .section { display: none; padding: 12px 16px 0; }
+    .section.active { display: block; }
+
+    .progress-card { background: #1a1a1a; border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+    .prog-label { font-size: 12px; color: #666; flex-shrink: 0; }
+    .prog-bar { flex: 1; height: 6px; background: #2a2a2a; border-radius: 3px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+    .prog-pct { font-size: 12px; font-weight: 600; color: #e0e0e0; min-width: 32px; text-align: right; }
+
+    .add-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .add-input { flex: 1; height: 44px; padding: 0 14px; border: 1.5px solid #2a2a2a; border-radius: 22px; background: #1a1a1a; color: #e0e0e0; font-size: 14px; outline: none; transition: border 0.2s; }
+    .add-input:focus { border-color: #534AB7; }
+    .add-input::placeholder { color: #444; }
+    .prio-sel { height: 44px; padding: 0 10px; border: 1px solid #2a2a2a; border-radius: 22px; background: #1a1a1a; color: #e0e0e0; font-size: 12px; outline: none; }
+    .add-btn { height: 44px; padding: 0 18px; background: #534AB7; color: white; border: none; border-radius: 22px; font-size: 20px; cursor: pointer; transition: transform 0.15s, background 0.15s; display: flex; align-items: center; justify-content: center; }
+    .add-btn:active { transform: scale(0.93); background: #3C3489; }
+
+    .quest-list { display: flex; flex-direction: column; gap: 8px; }
+    .quest { display: flex; align-items: center; gap: 12px; background: #1a1a1a; border: 1px solid #222; border-radius: 14px; padding: 14px; transition: all 0.3s; }
+    .quest.done { opacity: 0.4; }
+    .check-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #333; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: all 0.25s; background: transparent; font-size: 13px; color: transparent; }
+    .check-btn.checked { background: #27500A; border-color: #639922; color: #97C459; }
+    .quest-body { flex: 1; min-width: 0; }
+    .quest-text { font-size: 14px; color: #e0e0e0; }
+    .quest.done .quest-text { text-decoration: line-through; color: #444; }
+    .quest-meta { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+    .badge { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; font-family: monospace; letter-spacing: 0.5px; }
+    .badge-haute { background: #1f0000; color: #ff6666; border: 1px solid #330000; }
+    .badge-normale { background: #1a1530; color: #AFA9EC; border: 1px solid #2d2550; }
+    .badge-basse { background: #001530; color: #85B7EB; border: 1px solid #002550; }
+    .badge-xp { background: #0a1500; color: #639922; border: 1px solid #1a3000; }
+    .del-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent; color: #333; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+    .del-btn:active { background: #2a0000; color: #ff4444; }
+
+    .empty-state { text-align: center; padding: 3rem 1rem; }
+    .empty-sym { font-size: 28px; color: #333; margin-bottom: 12px; letter-spacing: 6px; font-family: monospace; }
+    .empty-title { font-size: 16px; font-weight: 600; color: #444; margin-bottom: 6px; }
+    .empty-sub { font-size: 13px; color: #333; }
+
+    .popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .popup-overlay.show { opacity: 1; pointer-events: all; }
+    .popup { background: #1a1a1a; border: 2px solid #27500A; border-radius: 20px; padding: 2rem; text-align: center; transform: scale(0); transition: transform 0.4s cubic-bezier(.34,1.56,.64,1); }
+    .popup-overlay.show .popup { transform: scale(1); }
+    .popup-sym { font-size: 28px; color: #639922; margin-bottom: 10px; letter-spacing: 6px; font-family: monospace; }
+    .popup-title { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .popup-sub { font-size: 14px; color: #639922; }
+  </style>
+</head>
+<body>
+
+  <div class="top">
+    <div class="greeting" id="greeting">◈ Victor</div>
+    <div class="date-sub" id="date-label"></div>
+  </div>
+
+  <div class="player-row">
+    <div class="avatar">⬡</div>
+    <div class="player-info">
+      <div class="player-level" id="level-label">Niv.1 — Apprenti</div>
+      <div class="xp-row">
+        <div class="xp-track"><div class="xp-prog" id="xp-bar" style="width:0%"></div></div>
+        <span class="xp-text" id="xp-text">0 XP</span>
+      </div>
+    </div>
+    <div class="streak-badge">
+      <span class="streak-sym">⟁</span>
+      <span class="streak-num" id="streak-num">1</span>
+      <span class="streak-lbl">j.</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('jour',this)">◷ Jour <span class="tab-count" id="cnt-jour">0</span></button>
+    <button class="tab" onclick="showTab('semaine',this)">◈ Semaine <span class="tab-count" id="cnt-semaine">0</span></button>
+    <button class="tab" onclick="showTab('mois',this)">⬡ Mois <span class="tab-count" id="cnt-mois">0</span></button>
+  </div>
+
+  <div id="tab-jour" class="section active">
+    <div class="progress-card">
+      <span class="prog-label" id="prog-label-jour">0/0</span>
+      <div class="prog-bar"><div class="prog-fill" id="prog-jour" style="width:0%;background:#639922"></div></div>
+      <span class="prog-pct" id="prog-pct-jour">0%</span>
+    </div>
+    <div class="add-row">
+      <input class="add-input" id="input-jour" placeholder="▷ Nouvelle quête..." onkeydown="if(event.key==='Enter')addQuest('jour')">
+      <select class="prio-sel" id="prio-jour">
+        <option value="haute">⬆</option>
+        <option value="normale" selected>◈</option>
+        <option value="basse">⬇</option>
+      </select>
+      <button class="add-btn" onclick="addQuest('jour')">⊕</button>
+    </div>
+    <div class="quest-list" id="list-jour"></div>
+  </div>
+
+  <div id="tab-semaine" class="section">
+    <div class="progress-card">
+      <span class="prog-label" id="prog-label-semaine">0/0</span>
+      <div class="prog-bar"><div class="prog-fill" id="prog-semaine" style="width:0%;background:#534AB7"></div></div>
+      <span class="prog-pct" id="prog-pct-semaine">0%</span>
+    </div>
+    <div class="add-row">
+      <input class="add-input" id="input-semaine" placeholder="▷ Objectif semaine..." onkeydown="if(event.key==='Enter')addQuest('semaine')">
+      <select class="prio-sel" id="prio-semaine">
+        <option value="haute">⬆</option>
+        <option value="normale" selected>◈</option>
+        <option value="basse">⬇</option>
+      </select>
+      <button class="add-btn" onclick="addQuest('semaine')">⊕</button>
+    </div>
+    <div class="quest-list" id="list-semaine"></div>
+  </div>
+
+  <div id="tab-mois" class="section">
+    <div class="progress-card">
+      <span class="prog-label" id="prog-label-mois">0/0</span>
+      <div class="prog-bar"><div class="prog-fill" id="prog-mois" style="width:0%;background:#D85A30"></div></div>
+      <span class="prog-pct" id="prog-pct-mois">0%</span>
+    </div>
+    <div class="add-row">
+      <input class="add-input" id="input-mois" placeholder="▷ Mission du mois..." onkeydown="if(event.key==='Enter')addQuest('mois')">
+      <select class="prio-sel" id="prio-mois">
+        <option value="haute">⬆</option>
+        <option value="normale" selected>◈</option>
+        <option value="basse">⬇</option>
+      </select>
+      <button class="add-btn" onclick="addQuest('mois')">⊕</button>
+    </div>
+    <div class="quest-list" id="list-mois"></div>
+  </div>
+
+  <div class="popup-overlay" id="popup-overlay" onclick="this.classList.remove('show')">
+    <div class="popup">
+      <div class="popup-sym" id="popup-sym">◈ ✓ ◈</div>
+      <div class="popup-title" id="popup-title">Quête accomplie !</div>
+      <div class="popup-sub" id="popup-sub">+20 XP</div>
+    </div>
+  </div>
+
+  <script>
+    const XP = { haute: 30, normale: 20, basse: 10 }
+    const SYM = { haute: '⬆', normale: '◈', basse: '⬇' }
+    const LEVELS = [[0,'Apprenti'],[100,'Novice'],[250,'Intermédiaire'],[500,'Avancé'],[800,'Expert'],[1200,'Maître'],[2000,'Légende']]
+    let state = JSON.parse(localStorage.getItem('qv3') || '{"jour":[],"semaine":[],"mois":[],"xp":0,"streak":1}')
+    function save() { localStorage.setItem('qv3', JSON.stringify(state)) }
+
+    function getLevel(xp) {
+      let lvl = 1, name = 'Apprenti'
+      LEVELS.forEach(([t, n], i) => { if (xp >= t) { lvl = i + 1; name = n } })
+      return { lvl, name }
+    }
+
+    function updateXP() {
+      const { lvl, name } = getLevel(state.xp)
+      const thresholds = LEVELS.map(l => l[0])
+      const cur = thresholds[Math.min(lvl - 1, thresholds.length - 1)]
+      const next = thresholds[Math.min(lvl, thresholds.length - 1)] || cur + 200
+      const pct = next === cur ? 100 : Math.round(((state.xp - cur) / (next - cur)) * 100)
+      document.getElementById('xp-bar').style.width = pct + '%'
+      document.getElementById('xp-text').textContent = state.xp + ' XP'
+      document.getElementById('level-label').textContent = 'Niv.' + lvl + ' — ' + name
+      document.getElementById('streak-num').textContent = state.streak || 1
+    }
+
+    function updateProgress(type) {
+      const all = state[type], done = all.filter(q => q.done).length
+      const pct = all.length ? Math.round((done / all.length) * 100) : 0
+      document.getElementById('prog-' + type).style.width = pct + '%'
+      document.getElementById('prog-pct-' + type).textContent = pct + '%'
+      document.getElementById('prog-label-' + type).textContent = done + '/' + all.length
+      document.getElementById('cnt-' + type).textContent = all.filter(q => !q.done).length
+    }
+
+    function showPopup(xp, isLevel) {
+      document.getElementById('popup-sym').textContent = isLevel ? '⬡ ◈ ⬡' : '◈ ✓ ◈'
+      document.getElementById('popup-title').textContent = isLevel ? 'Level UP !' : 'Quête accomplie !'
+      document.getElementById('popup-sub').textContent = '+' + xp + ' XP' + (isLevel ? ' — Nouveau niveau !' : '')
+      document.getElementById('popup-overlay').classList.add('show')
+      setTimeout(() => document.getElementById('popup-overlay').classList.remove('show'), 1800)
+    }
+
+    function addQuest(type) {
+      const input = document.getElementById('input-' + type)
+      const prio = document.getElementById('prio-' + type).value
+      const text = input.value.trim()
+      if (!text) { input.focus(); return }
+      state[type].unshift({ id: Date.now(), text, prio, done: false })
+      save(); input.value = ''
+      renderList(type); updateProgress(type)
+    }
+
+    function toggleQuest(type, id) {
+      const q = state[type].find(q => q.id === id)
+      if (!q) return
+      const wasLvl = getLevel(state.xp).lvl
+      q.done = !q.done
+      if (q.done) { state.xp += XP[q.prio] || 20; showPopup(XP[q.prio] || 20, getLevel(state.xp).lvl > wasLvl) }
+      else state.xp = Math.max(0, state.xp - (XP[q.prio] || 20))
+      save(); renderList(type); updateProgress(type); updateXP()
+    }
+
+    function deleteQuest(type, id) {
+      state[type] = state[type].filter(q => q.id !== id)
+      save(); renderList(type); updateProgress(type)
+    }
+
+    function renderList(type) {
+      const list = document.getElementById('list-' + type)
+      if (!state[type].length) {
+        const syms = { jour: '◷ ◈ ◷', semaine: '◈ ⬡ ◈', mois: '⬡ ◈ ⬡' }
+        const titles = { jour: 'Aucune quête', semaine: 'Semaine vierge', mois: 'Aucune mission' }
+        const subs = { jour: 'Ajoute ta première quête du jour.', semaine: 'Définis tes objectifs.', mois: 'Pose tes grands objectifs.' }
+        list.innerHTML = `<div class="empty-state"><div class="empty-sym">${syms[type]}</div><div class="empty-title">${titles[type]}</div><div class="empty-sub">${subs[type]}</div></div>`
+        return
+      }
+      const sorted = [...state[type]].sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1
+        return ({ haute: 0, normale: 1, basse: 2 }[a.prio] || 1) - ({ haute: 0, normale: 1, basse: 2 }[b.prio] || 1)
+      })
+      list.innerHTML = sorted.map(q => `
+        <div class="quest${q.done ? ' done' : ''}">
+          <div class="check-btn${q.done ? ' checked' : ''}" onclick="toggleQuest('${type}',${q.id})">${q.done ? '✓' : ''}</div>
+          <div class="quest-body">
+            <div class="quest-text">${q.text}</div>
+            <div class="quest-meta">
+              <span class="badge badge-${q.prio}">${SYM[q.prio]} ${q.prio}</span>
+              <span class="badge badge-xp">+${XP[q.prio]}xp</span>
+            </div>
+          </div>
+          <button class="del-btn" onclick="deleteQuest('${type}',${q.id})">×</button>
+        </div>
+      `).join('')
+    }
+
+    function showTab(tab, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'))
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
+      document.getElementById('tab-' + tab).classList.add('active')
+      btn.classList.add('active')
+    }
+
+    function init() {
+      const now = new Date()
+      const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+      const months = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+      const h = now.getHours()
+      document.getElementById('greeting').textContent = h < 12 ? '◷ Bonjour Victor' : h < 18 ? '◈ Bon après-midi Victor' : '⬡ Bonsoir Victor'
+      document.getElementById('date-label').textContent = days[now.getDay()] + ' ' + now.getDate() + ' ' + months[now.getMonth()]
+      ;['jour','semaine','mois'].forEach(t => { renderList(t); updateProgress(t) })
+      updateXP()
+    }
+
+    init()
+  </script>
+</body>
+</html>
